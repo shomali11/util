@@ -96,12 +96,15 @@ func Reverse(text string) string {
 	i, j := 0, 0
 	for i < textRunesLength && j < textRunesLength {
 		j = i + 1
+		// Adjacent regional indicators form flag pairs from left to right.
+		if j < textRunesLength && isRegionalIndicator(textRunes[i]) && isRegionalIndicator(textRunes[j]) {
+			j++
+		}
 		for j < textRunesLength && xrunes.IsMark(textRunes[j]) {
 			j++
 		}
 
-		if xrunes.IsMark(textRunes[j-1]) {
-			// Reverses Combined Characters
+		if j-i > 1 {
 			reverse(textRunes[i:j], j-i)
 		}
 
@@ -112,6 +115,10 @@ func Reverse(text string) string {
 	reverse(textRunes, textRunesLength)
 
 	return string(textRunes)
+}
+
+func isRegionalIndicator(r rune) bool {
+	return r >= '\U0001F1E6' && r <= '\U0001F1FF'
 }
 
 func reverse(runes []rune, length int) {
